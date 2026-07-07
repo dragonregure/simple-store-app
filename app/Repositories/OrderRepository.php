@@ -123,7 +123,7 @@ class OrderRepository implements OrderRepositoryInterface
                 $order->forceFill(['total' => $total])->save();
 
                 return $order->load('products');
-            });
+            }, 5);
         } catch (QueryException $exception) {
             // Handles several scenarios where a unique constraint violation occurs, such as when the idempotency key is already taken.
             $order = Order::query()
