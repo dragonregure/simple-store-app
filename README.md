@@ -1,26 +1,70 @@
 # Simple Store
 
+API-only Laravel app for products and orders.
+
 ## Setup
 
-Run the app with Docker:
+Start the app:
 
 ```bash
 docker compose up -d --build
 ```
 
-Run database migrations:
+Run migrations and seed demo data:
 
 ```bash
-docker compose exec backend php artisan migrate
+docker compose exec backend php artisan migrate --seed
 ```
 
-Open the app:
+Open:
 
-- App: http://localhost:8000
+- API: http://localhost:8000
+- Health: http://localhost:8000/api/health
 - Swagger: http://localhost:8000/api/documentation
 - phpMyAdmin: http://localhost:8080
 
-## Feature
+## Demo User
 
-- Swagger API documentation
-- Xdebug
+Seeded login:
+
+- Email: `test@example.com`
+- Password: `password`
+
+Get a bearer token:
+
+```bash
+curl -X POST http://localhost:8000/api/login \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"test@example.com","password":"password"}'
+```
+
+Use the returned `access_token` with protected API routes.
+
+## Order Race Test
+
+Run the concurrent order test from Docker:
+
+```bash
+docker compose exec backend php artisan api:test-order-race --url=http://nginx
+```
+
+Or from the host:
+
+```bash
+php artisan api:test-order-race --url=http://localhost:8000
+```
+
+## Checks
+
+```bash
+composer test
+composer analyse
+composer lint
+```
+
+Regenerate Swagger docs after API annotation changes:
+
+```bash
+docker compose exec backend php artisan l5-swagger:generate
+```
