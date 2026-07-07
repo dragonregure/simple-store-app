@@ -55,6 +55,20 @@ Or from the host:
 php artisan api:test-order-race --url=http://localhost:8000
 ```
 
+## Hidden Item Game
+
+List probable item coordinates for the command-line grid game:
+
+```bash
+php artisan game:hidden-item
+```
+
+Check a specific north, east, south path:
+
+```bash
+php artisan game:hidden-item --north=1 --east=2 --south=1
+```
+
 ## Checks
 
 ```bash
