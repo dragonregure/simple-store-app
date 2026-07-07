@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AuthenticateApiToken;
+use App\Models\Order;
 use App\Models\Product;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
@@ -38,6 +39,7 @@ return Application::configure(basePath: dirname(__DIR__))
             }
 
             $message = match ($exception->getModel()) {
+                Order::class => 'Order not found.',
                 Product::class => 'Product not found.',
                 default => 'Resource not found.',
             };
@@ -55,6 +57,7 @@ return Application::configure(basePath: dirname(__DIR__))
             $previous = $exception->getPrevious();
             if ($previous instanceof ModelNotFoundException) {
                 $message = match ($previous->getModel()) {
+                    Order::class => 'Order not found.',
                     Product::class => 'Product not found.',
                     default => 'Resource not found.',
                 };
