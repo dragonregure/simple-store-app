@@ -2,6 +2,13 @@
 
 API-only Laravel app for products and orders.
 
+## Development QoL
+This project using:
+- Docker for easier setup
+- XDebug for easier debugging
+- PHPStan and PHPCS to maintain and improve code quality
+- Simple GitHub CI to maintain code quality on push or PR
+
 ## Setup
 
 Start the app:
