@@ -12,126 +12,6 @@
         }
     ],
     "paths": {
-        "/api/stores": {
-            "get": {
-                "tags": [
-                    "Stores"
-                ],
-                "summary": "Fetch the authenticated user's stores",
-                "operationId": "listStores",
-                "parameters": [
-                    {
-                        "name": "page",
-                        "in": "query",
-                        "description": "Page number.",
-                        "required": false,
-                        "schema": {
-                            "type": "integer",
-                            "default": 1,
-                            "minimum": 1
-                        }
-                    },
-                    {
-                        "name": "limit",
-                        "in": "query",
-                        "description": "Number of stores per page. Maximum 100.",
-                        "required": false,
-                        "schema": {
-                            "type": "integer",
-                            "default": 15,
-                            "maximum": 100,
-                            "minimum": 1
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Paginated stores owned by the authenticated user.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "data": {
-                                            "type": "array",
-                                            "items": {
-                                                "$ref": "#/components/schemas/Store"
-                                            }
-                                        },
-                                        "links": {
-                                            "type": "object"
-                                        },
-                                        "meta": {
-                                            "type": "object"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthenticated."
-                    },
-                    "422": {
-                        "description": "Invalid pagination query parameters."
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
-        "/api/stores/{id}": {
-            "get": {
-                "tags": [
-                    "Stores"
-                ],
-                "summary": "Fetch an authenticated user's store by ID",
-                "operationId": "showStore",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "description": "Store ID.",
-                        "required": true,
-                        "schema": {
-                            "type": "integer",
-                            "minimum": 1
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Store owned by the authenticated user.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/components/schemas/Store"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthenticated."
-                    },
-                    "404": {
-                        "description": "Store was not found for the authenticated user."
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
         "/api/login": {
             "post": {
                 "tags": [
@@ -248,35 +128,6 @@
         }
     },
     "components": {
-        "schemas": {
-            "Store": {
-                "properties": {
-                    "id": {
-                        "type": "integer",
-                        "example": 1
-                    },
-                    "user_id": {
-                        "type": "integer",
-                        "example": 1
-                    },
-                    "store_name": {
-                        "type": "string",
-                        "example": "Main Store"
-                    },
-                    "created_at": {
-                        "type": "string",
-                        "format": "date-time",
-                        "nullable": true
-                    },
-                    "updated_at": {
-                        "type": "string",
-                        "format": "date-time",
-                        "nullable": true
-                    }
-                },
-                "type": "object"
-            }
-        },
         "securitySchemes": {
             "bearerAuth": {
                 "type": "http",
@@ -287,10 +138,6 @@
         }
     },
     "tags": [
-        {
-            "name": "Stores",
-            "description": "Stores"
-        },
         {
             "name": "Auth",
             "description": "Auth"

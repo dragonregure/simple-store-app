@@ -27,14 +27,6 @@ class User extends Authenticatable
     }
 
     /**
-     * @return HasMany<Store, $this>
-     */
-    public function stores(): HasMany
-    {
-        return $this->hasMany(Store::class);
-    }
-
-    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
