@@ -17,7 +17,7 @@ RUN apt-get update \
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 COPY composer.json composer.lock ./
-RUN composer install --no-dev --no-interaction --prefer-dist --no-scripts --optimize-autoloader
+RUN composer install --no-interaction --prefer-dist --no-scripts --optimize-autoloader
 
 COPY . .
 COPY docker/backend/entrypoint.sh /usr/local/bin/simple-store-entrypoint
