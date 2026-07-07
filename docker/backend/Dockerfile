@@ -10,7 +10,7 @@ RUN apt-get update \
         libzip-dev \
         unzip \
     && docker-php-ext-install bcmath intl mbstring pcntl pdo_mysql zip \
-    && pecl install redis \
+    && pecl install redis xdebug \
     && docker-php-ext-enable redis \
     && rm -rf /var/lib/apt/lists/*
 

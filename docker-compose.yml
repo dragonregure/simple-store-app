@@ -9,9 +9,12 @@ x-backend: &backend
   working_dir: /var/www/html
   volumes:
     - .:/var/www/html
+    - ./docker/backend/xdebug.ini:/usr/local/etc/php/conf.d/99-xdebug.ini:ro
     - backend_vendor:/var/www/html/vendor
     - backend_storage:/var/www/html/storage
     - backend_cache:/var/www/html/bootstrap/cache
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
   environment:
     APP_ENV: ${APP_ENV:-local}
     APP_DEBUG: ${APP_DEBUG:-true}
