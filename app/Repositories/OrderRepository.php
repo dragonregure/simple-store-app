@@ -5,8 +5,10 @@ namespace App\Repositories;
 use App\Contracts\Repositories\OrderRepositoryInterface;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\SaleSchedule;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -67,9 +69,20 @@ class OrderRepository implements OrderRepositoryInterface
                     ->keyBy('product_id')
                     ->sortKeys();
 
+                $orderCreatedAt = $order->created_at ?? now();
+
                 // Fetch and pessimistically lock the products for update
                 $products = Product::query()
                     ->whereIn('id', $itemsByProductId->keys()->all())
+                    ->with([
+                        'saleSchedules' => function (BelongsToMany $query) use ($orderCreatedAt): void {
+                            $query
+                                ->where('sale_schedules.start_at', '<=', $orderCreatedAt)
+                                ->where('sale_schedules.end_at', '>=', $orderCreatedAt)
+                                ->orderByDesc('sale_schedules.updated_at')
+                                ->orderByDesc('sale_schedules.id');
+                        },
+                    ])
                     ->orderBy('id')
                     ->lockForUpdate()
                     ->get()
@@ -97,12 +110,8 @@ class OrderRepository implements OrderRepositoryInterface
                         ]);
                     }
 
-                    /**
-                     * Calculate the applied price for the product.Currently, it uses the product's price directly,
-                     * but this can be modified in the future to implement discounts or other pricing strategies.
-                     * Set the applied price and quantity in the pivot table for the order-product relationship.
-                     */
-                    $appliedPrice = (int) $product->price; // Will implement discounts in the future
+                    // Apply sale schedule discount if applicable and calculate the total price for the order
+                    $appliedPrice = $this->appliedPriceFor($product);
                     $total += $appliedPrice * $quantity;
                     $pivotRows[(int) $product->id] = [
                         'applied_price' => $appliedPrice,
@@ -157,5 +166,21 @@ class OrderRepository implements OrderRepositoryInterface
         } while (Order::query()->where('order_number', $orderNumber)->exists());
 
         return $orderNumber;
+    }
+
+    /**
+     * Calculates the applied price for a product based on any active sale schedule.
+     * @param  Product  $product
+     * @return int
+     */
+    private function appliedPriceFor(Product $product): int
+    {
+        $saleSchedule = $product->saleSchedules->first();
+
+        if (! $saleSchedule instanceof SaleSchedule) {
+            return (int) $product->price;
+        }
+
+        return intdiv((int) $product->price * (100 - (int) $saleSchedule->discount_in_percent), 100);
     }
 }
