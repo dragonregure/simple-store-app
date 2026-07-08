@@ -46,7 +46,7 @@ use OpenApi\Attributes as OA;
 #[OA\Post(
     path: '/api/orders',
     operationId: 'createOrder',
-    summary: 'Create an order',
+    summary: 'Create an order with active sale schedule discounts applied',
     security: [['bearerAuth' => []]],
     tags: ['Orders'],
     requestBody: new OA\RequestBody(

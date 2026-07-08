@@ -12,7 +12,7 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'id', type: 'integer', example: 1),
         new OA\Property(property: 'product_code', type: 'string', example: 'PRD-1001AA'),
         new OA\Property(property: 'product_name', type: 'string', example: 'Wireless Mouse Pro'),
-        new OA\Property(property: 'applied_price', type: 'integer', example: 250000),
+        new OA\Property(property: 'applied_price', type: 'integer', example: 200000),
         new OA\Property(property: 'quantity', type: 'integer', example: 2),
     ],
 )]
