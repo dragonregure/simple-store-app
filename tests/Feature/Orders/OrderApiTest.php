@@ -4,8 +4,10 @@ namespace Tests\Feature\Orders;
 
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\SaleSchedule;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class OrderApiTest extends TestCase
@@ -186,6 +188,68 @@ class OrderApiTest extends TestCase
             ->assertJsonPath('data.products.0.product_name', 'Price Snapshot Product')
             ->assertJsonPath('data.products.0.applied_price', 125000)
             ->assertJsonPath('data.products.0.quantity', 1);
+    }
+
+    public function test_order_creation_applies_latest_updated_active_sale_schedule_discount(): void
+    {
+        $user = User::factory()->create();
+        $product = Product::factory()->create([
+            'price' => 100000,
+            'quantity' => 5,
+        ]);
+
+        $expiredSchedule = SaleSchedule::factory()->create([
+            'discount_in_percent' => 90,
+            'start_at' => now()->subDays(10),
+            'end_at' => now()->subDays(9),
+        ]);
+        $latestUpdatedActiveSchedule = SaleSchedule::factory()->create([
+            'discount_in_percent' => 10,
+            'start_at' => now()->subDay(),
+            'end_at' => now()->addDay(),
+        ]);
+        $olderUpdatedActiveSchedule = SaleSchedule::factory()->create([
+            'discount_in_percent' => 25,
+            'start_at' => now()->subDay(),
+            'end_at' => now()->addDay(),
+        ]);
+
+        $product->saleSchedules()->attach([
+            $expiredSchedule->id,
+            $latestUpdatedActiveSchedule->id,
+            $olderUpdatedActiveSchedule->id,
+        ]);
+
+        DB::table('sale_schedules')
+            ->where('id', $expiredSchedule->id)
+            ->update(['updated_at' => now()->addHour()]);
+        DB::table('sale_schedules')
+            ->where('id', $latestUpdatedActiveSchedule->id)
+            ->update(['updated_at' => now()]);
+        DB::table('sale_schedules')
+            ->where('id', $olderUpdatedActiveSchedule->id)
+            ->update(['updated_at' => now()->subHour()]);
+
+        $response = $this->withToken($this->createToken($user))
+            ->postJson('/api/orders', [
+                'idempotency_key' => 'checkout-sale-schedule-1',
+                'products' => [
+                    ['product_id' => $product->id, 'quantity' => 2],
+                ],
+            ]);
+
+        $response
+            ->assertCreated()
+            ->assertJsonPath('data.total', 180000)
+            ->assertJsonPath('data.products.0.applied_price', 90000)
+            ->assertJsonPath('data.products.0.quantity', 2);
+
+        $this->assertDatabaseHas('order_products', [
+            'order_id' => $response->json('data.id'),
+            'product_id' => $product->id,
+            'applied_price' => 90000,
+            'quantity' => 2,
+        ]);
     }
 
     public function test_order_details_are_scoped_to_the_authenticated_user(): void
