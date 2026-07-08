@@ -27,6 +27,14 @@ class Product extends Model
     }
 
     /**
+     * @return BelongsToMany<SaleSchedule, $this>
+     */
+    public function saleSchedules(): BelongsToMany
+    {
+        return $this->belongsToMany(SaleSchedule::class, 'sale_schedule_products');
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
