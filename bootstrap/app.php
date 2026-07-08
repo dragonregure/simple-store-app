@@ -3,6 +3,7 @@
 use App\Http\Middleware\AuthenticateApiToken;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\SaleSchedule;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
@@ -42,6 +43,7 @@ return Application::configure(basePath: dirname(__DIR__))
             $message = match ($exception->getModel()) {
                 Order::class => 'Order not found.',
                 Product::class => 'Product not found.',
+                SaleSchedule::class => 'Sale schedule not found.',
                 default => 'Resource not found.',
             };
 
@@ -60,6 +62,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 $message = match ($previous->getModel()) {
                     Order::class => 'Order not found.',
                     Product::class => 'Product not found.',
+                    SaleSchedule::class => 'Sale schedule not found.',
                     default => 'Resource not found.',
                 };
 
